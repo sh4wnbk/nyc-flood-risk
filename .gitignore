@@ -1,0 +1,13 @@
+node_modules
+dist
+.DS_Store
+
+data_raw/
+.nyc-flood-env/
+__pycache__/
+.env
+
+data_raw/
+.nyc-flood-env/
+__pycache__/
+.env
