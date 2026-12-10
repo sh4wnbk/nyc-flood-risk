@@ -1,23 +1,10 @@
-# Hackathon + Course Workspace Rules
+# Low-Token Hackathon Rules
 
-Follow the root `AGENTS.md` at all times. Never overwrite or delete `AGENTS.md`.
-
-## Folder discipline
-- Keep all data-prep scripts (Python) and raw downloads outside `app/` (for example, in `scripts/` and `data_raw/`).
-- Put only the final React code, CSS, images, and cleaned `.json` files inside `app/`.
-- Never add npm packages to `package.json`.
-
-## Locked test set rule
-- Do not inspect, tune on, or print results from the locked test set until I explicitly say "open the locked test set."
-- Keep training and locked test splits separate in `scripts/`.
-
-## Evidence logging (for IBM Bob submission & Stanford AI policy)
-- After every completed task, append a dated bullet to `AI-NOTES.md` with two lines:
-  - **What IBM Bob did:** files changed, logic written, or bugs fixed.
-  - **What I decided:** choices, parameters, or approvals I gave.
-- Whenever you add or transform a dataset, update `SOURCES.md` (name, URL, license) and make sure the source line also appears in `app/App.tsx`.
-
-## Verification before finishing any step
-- Run `node tools/check.mjs` after every edit inside `app/` and fix all errors before reporting done.
-- Use course vocabulary only: "model," "parameter" (never "knob"), "score" (log10 likelihood), "locked test set," and "calibrated / overconfident / underconfident" with "average gap."
-- When we hit a clean milestone (working chart, passing check, final test results), remind me to take a screenshot for the hackathon slide deck.
+- Follow root `AGENTS.md` at all times. Never edit or delete it.
+- Keep Python scripts (`scripts/`), raw data (`data_raw/`), and archives (`docs/history/`) outside `app/`. Only React code, CSS, images, and cleaned `.json` files belong in `app/`.
+- One source of truth: render metrics, model parameters, and citations directly from local JSON—never hardcode numbers in `app/App.tsx`.
+- Never inspect or print locked test set data until I say "open the locked test set."
+- Read only the files and next action named in my prompt. Do not scan `docs/history/` or full logs.
+- Stop after 2 failed retries on any error. Report the blocker in 3 lines instead of looping.
+- Run `node tools/check.mjs` after every edit in `app/` and fix all errors before finishing.
+- End each task with a 2-line summary (`Bob did: ...` / `Next: ...`) so I can update `AI-NOTES.md` and `HANDOFF.md`.
