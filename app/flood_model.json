@@ -1,0 +1,775 @@
+{
+  "metadata": {
+    "title": "NYC 311 Street Flooding Surge Risk",
+    "target_definition": "311 flood-report surge: 5 or more unique street-flooding service requests in one borough on one calendar day.",
+    "surge_threshold": 5,
+    "train_period": "2015-01-01 to 2023-12-31",
+    "test_period": "2024-01-01 to 2026-12-01",
+    "cutoff_date": "2026-12-01",
+    "train_rows": 16435,
+    "train_days": 3287,
+    "train_surges": 1205,
+    "train_surge_rate": 0.0733,
+    "test_rows": 5330,
+    "test_days": 1066,
+    "test_surges": 496,
+    "test_surge_rate": 0.0931,
+    "sources": [
+      {
+        "name": "NOAA NCEI Daily Summaries (Central Park, Station USW00094728)",
+        "url": "https://www.ncei.noaa.gov/access/services/data/v1"
+      },
+      {
+        "name": "NYC Open Data 311 Service Requests (2010-2019 Archive: 76ig-c548)",
+        "url": "https://data.cityofnewyork.us/resource/76ig-c548.json"
+      },
+      {
+        "name": "NYC Open Data 311 Service Requests (2020-Present: erm2-nwe9)",
+        "url": "https://data.cityofnewyork.us/resource/erm2-nwe9.json"
+      }
+    ],
+    "qualifying_311_labels": [
+      "Sewer / Street Flooding (SJ)",
+      "Sewer Maintenance / Flooding on Street"
+    ],
+    "caveats": [
+      "Target measures public 311 flood-report surges, which reflect both physical street flooding and resident reporting behavior.",
+      "Central Park (USW00094728) is used as a single-station citywide rainfall proxy; localized cloudbursts in outer boroughs can differ.",
+      "57 service requests without a valid NYC borough were excluded during preprocessing."
+    ]
+  },
+  "primary_model_id": "2C_log_both",
+  "comparison_model_id": "2C_linear",
+  "preregistered_guesses": [
+    {
+      "id": "rainfall_claim",
+      "confidence_pct": 70,
+      "claim": "2 inches of same-day rain produces >50% probability of a 311 flood-report surge in at least one borough.",
+      "supported": true,
+      "model_check": "With 2.0 in today and 0.0 in yesterday, 4 of 5 boroughs exceed 50%: Manhattan (42.1%), Bronx (55.2%), Brooklyn (91.0%), Queens (95.2%), Staten Island (80.9%).",
+      "test_set_check": "In 2024-2026, 7 days had >=2.0 in of rain, with an observed borough-day surge rate of 65.7%."
+    },
+    {
+      "id": "borough_claim",
+      "confidence_pct": 65,
+      "claim": "Queens and Brooklyn have higher surge probabilities than Manhattan at the same rainfall.",
+      "supported": true,
+      "model_check": "Both offsets are strongly positive vs. Manhattan (0.00): Queens +3.30, Brooklyn +2.63. At 1.0 in today (0.0 in yesterday): Queens 69.1%, Brooklyn 53.5%, Manhattan 7.6%.",
+      "test_set_check": "Locked 2024-2026 observed surge rates: Queens 20.64%, Brooklyn 16.79%, Manhattan 1.88%."
+    }
+  ],
+  "models": {
+    "2C_linear": {
+      "id": "2C_linear",
+      "label": "Today's + yesterday's rain + borough (linear)",
+      "rain_transform": "linear",
+      "latex_formula": "P(\\text{surge}) = \\sigma\\!\\left(\\beta_0 + \\beta_1 R_t + \\beta_2 R_{t-1} + \\gamma_{\\text{borough}}\\right)",
+      "plain_formula": "sigmoid(intercept + b1 * rain_today + b2 * rain_yesterday + borough_offset)",
+      "parameters": {
+        "intercept": -6.025849,
+        "rain_today": 3.287611,
+        "rain_yesterday": 1.380918,
+        "borough_offsets": {
+          "MANHATTAN": 0.0,
+          "BRONX": 0.609111,
+          "BROOKLYN": 2.771137,
+          "QUEENS": 3.397605,
+          "STATEN ISLAND": 1.920374
+        }
+      },
+      "validation_2019_2023": {
+        "total_log10": -738.95,
+        "mean_log10": -0.08094,
+        "avg_gap": 0.01341,
+        "brier": 0.05118,
+        "verdict": "underconfident",
+        "bins": [
+          {
+            "bin": "0-5%",
+            "n": 6191,
+            "pred": 0.0143,
+            "obs": 0.0178,
+            "gap": -0.0034
+          },
+          {
+            "bin": "5-15%",
+            "n": 2025,
+            "pred": 0.0757,
+            "obs": 0.0938,
+            "gap": -0.0182
+          },
+          {
+            "bin": "15-30%",
+            "n": 394,
+            "pred": 0.2101,
+            "obs": 0.3071,
+            "gap": -0.097
+          },
+          {
+            "bin": "30-50%",
+            "n": 193,
+            "pred": 0.3853,
+            "obs": 0.4145,
+            "gap": -0.0292
+          },
+          {
+            "bin": "50-70%",
+            "n": 125,
+            "pred": 0.5925,
+            "obs": 0.552,
+            "gap": 0.0405
+          },
+          {
+            "bin": "70-100%",
+            "n": 202,
+            "pred": 0.8983,
+            "obs": 0.8218,
+            "gap": 0.0765
+          }
+        ]
+      },
+      "locked_test_2024_2026": {
+        "total_log10": -499.3,
+        "mean_log10": -0.09368,
+        "avg_gap": 0.0291,
+        "brier": 0.06193,
+        "verdict": "underconfident",
+        "bins": [
+          {
+            "bin": "0-5%",
+            "n": 3639,
+            "pred": 0.0159,
+            "obs": 0.0201,
+            "gap": -0.0041
+          },
+          {
+            "bin": "5-15%",
+            "n": 1220,
+            "pred": 0.0782,
+            "obs": 0.1385,
+            "gap": -0.0604
+          },
+          {
+            "bin": "15-30%",
+            "n": 197,
+            "pred": 0.2105,
+            "obs": 0.3401,
+            "gap": -0.1297
+          },
+          {
+            "bin": "30-50%",
+            "n": 101,
+            "pred": 0.397,
+            "obs": 0.6139,
+            "gap": -0.2169
+          },
+          {
+            "bin": "50-70%",
+            "n": 68,
+            "pred": 0.5947,
+            "obs": 0.6765,
+            "gap": -0.0817
+          },
+          {
+            "bin": "70-100%",
+            "n": 105,
+            "pred": 0.8807,
+            "obs": 0.7524,
+            "gap": 0.1283
+          }
+        ]
+      }
+    },
+    "2C_log_both": {
+      "id": "2C_log_both",
+      "label": "Log(1 + rain) today & yesterday + borough (primary)",
+      "rain_transform": "ln1p",
+      "latex_formula": "P(\\text{surge}) = \\sigma\\!\\left(\\beta_0 + \\beta_1 \\ln(1 + R_t) + \\beta_2 \\ln(1 + R_{t-1}) + \\gamma_{\\text{borough}}\\right)",
+      "plain_formula": "sigmoid(intercept + b1 * ln(1 + rain_today) + b2 * ln(1 + rain_yesterday) + borough_offset)",
+      "parameters": {
+        "intercept": -6.206806,
+        "rain_today": 5.358462,
+        "rain_yesterday": 2.575712,
+        "borough_offsets": {
+          "MANHATTAN": 0.0,
+          "BRONX": 0.526954,
+          "BROOKLYN": 2.634868,
+          "QUEENS": 3.298756,
+          "STATEN ISLAND": 1.764588
+        }
+      },
+      "validation_2019_2023": {
+        "total_log10": -718.18,
+        "mean_log10": -0.07866,
+        "avg_gap": 0.01174,
+        "brier": 0.05005,
+        "verdict": "underconfident",
+        "bins": [
+          {
+            "bin": "0-5%",
+            "n": 6833,
+            "pred": 0.0153,
+            "obs": 0.0186,
+            "gap": -0.0033
+          },
+          {
+            "bin": "5-15%",
+            "n": 1270,
+            "pred": 0.0789,
+            "obs": 0.1142,
+            "gap": -0.0353
+          },
+          {
+            "bin": "15-30%",
+            "n": 417,
+            "pred": 0.2127,
+            "obs": 0.2638,
+            "gap": -0.051
+          },
+          {
+            "bin": "30-50%",
+            "n": 246,
+            "pred": 0.3884,
+            "obs": 0.3699,
+            "gap": 0.0184
+          },
+          {
+            "bin": "50-70%",
+            "n": 148,
+            "pred": 0.5991,
+            "obs": 0.5608,
+            "gap": 0.0383
+          },
+          {
+            "bin": "70-100%",
+            "n": 216,
+            "pred": 0.8726,
+            "obs": 0.8333,
+            "gap": 0.0393
+          }
+        ]
+      },
+      "locked_test_2024_2026": {
+        "total_log10": -487.47,
+        "mean_log10": -0.09146,
+        "avg_gap": 0.02889,
+        "brier": 0.06027,
+        "verdict": "underconfident",
+        "bins": [
+          {
+            "bin": "0-5%",
+            "n": 3641,
+            "pred": 0.0133,
+            "obs": 0.0211,
+            "gap": -0.0078
+          },
+          {
+            "bin": "5-15%",
+            "n": 1162,
+            "pred": 0.0691,
+            "obs": 0.1213,
+            "gap": -0.0522
+          },
+          {
+            "bin": "15-30%",
+            "n": 221,
+            "pred": 0.2123,
+            "obs": 0.3439,
+            "gap": -0.1316
+          },
+          {
+            "bin": "30-50%",
+            "n": 128,
+            "pred": 0.3924,
+            "obs": 0.5391,
+            "gap": -0.1466
+          },
+          {
+            "bin": "50-70%",
+            "n": 78,
+            "pred": 0.603,
+            "obs": 0.7179,
+            "gap": -0.115
+          },
+          {
+            "bin": "70-100%",
+            "n": 100,
+            "pred": 0.8506,
+            "obs": 0.77,
+            "gap": 0.0806
+          }
+        ]
+      }
+    }
+  },
+  "model_ladder": [
+    {
+      "id": "base_rate",
+      "label": "Base rate only (no weather or borough)",
+      "is_primary": false,
+      "val_log10": -1117.09,
+      "val_avg_gap": 0.01104,
+      "test_log10": -722.71,
+      "test_mean_log10": -0.13559,
+      "test_avg_gap": 0.01974,
+      "test_brier": 0.08479,
+      "test_verdict": "underconfident"
+    },
+    {
+      "id": "2A_rain_only",
+      "label": "Today's rain only",
+      "is_primary": false,
+      "val_log10": -894.2,
+      "val_avg_gap": 0.01608,
+      "test_log10": -627.74,
+      "test_mean_log10": -0.11777,
+      "test_avg_gap": 0.03089,
+      "test_brier": 0.07361,
+      "test_verdict": "underconfident"
+    },
+    {
+      "id": "2B_rain_borough",
+      "label": "Today's rain + borough",
+      "is_primary": false,
+      "val_log10": -787.31,
+      "val_avg_gap": 0.01303,
+      "test_log10": -528.6,
+      "test_mean_log10": -0.09918,
+      "test_avg_gap": 0.03073,
+      "test_brier": 0.06512,
+      "test_verdict": "underconfident"
+    },
+    {
+      "id": "2C_linear",
+      "label": "Today's + yesterday's rain + borough (linear)",
+      "is_primary": false,
+      "val_log10": -738.95,
+      "val_avg_gap": 0.01341,
+      "test_log10": -499.3,
+      "test_mean_log10": -0.09368,
+      "test_avg_gap": 0.0291,
+      "test_brier": 0.06193,
+      "test_verdict": "underconfident"
+    },
+    {
+      "id": "2C_log_both",
+      "label": "Log(1 + rain) today & yesterday + borough (primary)",
+      "is_primary": true,
+      "val_log10": -718.18,
+      "val_avg_gap": 0.01174,
+      "test_log10": -487.47,
+      "test_mean_log10": -0.09146,
+      "test_avg_gap": 0.02889,
+      "test_brier": 0.06027,
+      "test_verdict": "underconfident"
+    }
+  ],
+  "borough_summary": [
+    {
+      "borough": "MANHATTAN",
+      "train_surges": 65,
+      "train_rate": 0.0198,
+      "test_surges": 20,
+      "test_rate": 0.0188,
+      "test_pred_primary": 0.0175,
+      "test_pred_linear": 0.0185
+    },
+    {
+      "borough": "BRONX",
+      "train_surges": 92,
+      "train_rate": 0.028,
+      "test_surges": 26,
+      "test_rate": 0.0244,
+      "test_pred_primary": 0.0252,
+      "test_pred_linear": 0.0265
+    },
+    {
+      "borough": "BROOKLYN",
+      "train_surges": 342,
+      "train_rate": 0.104,
+      "test_surges": 179,
+      "test_rate": 0.1679,
+      "test_pred_primary": 0.0955,
+      "test_pred_linear": 0.0978
+    },
+    {
+      "borough": "QUEENS",
+      "train_surges": 504,
+      "train_rate": 0.1533,
+      "test_surges": 220,
+      "test_rate": 0.2064,
+      "test_pred_primary": 0.1417,
+      "test_pred_linear": 0.1444
+    },
+    {
+      "borough": "STATEN ISLAND",
+      "train_surges": 202,
+      "train_rate": 0.0615,
+      "test_surges": 51,
+      "test_rate": 0.0478,
+      "test_pred_primary": 0.0561,
+      "test_pred_linear": 0.0579
+    }
+  ],
+  "notable_test_storms": [
+    {
+      "date": "2024-03-23",
+      "rain_today": 3.66,
+      "rain_yesterday": 0.0,
+      "boroughs": [
+        {
+          "borough": "MANHATTAN",
+          "reports": 3,
+          "surge": false,
+          "pred_primary": 0.8849,
+          "pred_linear": 0.9975
+        },
+        {
+          "borough": "BRONX",
+          "reports": 9,
+          "surge": true,
+          "pred_primary": 0.9287,
+          "pred_linear": 0.9987
+        },
+        {
+          "borough": "BROOKLYN",
+          "reports": 20,
+          "surge": true,
+          "pred_primary": 0.9908,
+          "pred_linear": 0.9998
+        },
+        {
+          "borough": "QUEENS",
+          "reports": 64,
+          "surge": true,
+          "pred_primary": 0.9952,
+          "pred_linear": 0.9999
+        },
+        {
+          "borough": "STATEN ISLAND",
+          "reports": 46,
+          "surge": true,
+          "pred_primary": 0.9782,
+          "pred_linear": 0.9996
+        }
+      ]
+    },
+    {
+      "date": "2026-08-20",
+      "rain_today": 2.87,
+      "rain_yesterday": 0.0,
+      "boroughs": [
+        {
+          "borough": "MANHATTAN",
+          "reports": 10,
+          "surge": true,
+          "pred_primary": 0.7397,
+          "pred_linear": 0.968
+        },
+        {
+          "borough": "BRONX",
+          "reports": 6,
+          "surge": true,
+          "pred_primary": 0.828,
+          "pred_linear": 0.9823
+        },
+        {
+          "borough": "BROOKLYN",
+          "reports": 40,
+          "surge": true,
+          "pred_primary": 0.9754,
+          "pred_linear": 0.9979
+        },
+        {
+          "borough": "QUEENS",
+          "reports": 66,
+          "surge": true,
+          "pred_primary": 0.9872,
+          "pred_linear": 0.9989
+        },
+        {
+          "borough": "STATEN ISLAND",
+          "reports": 1,
+          "surge": false,
+          "pred_primary": 0.9432,
+          "pred_linear": 0.9952
+        }
+      ]
+    },
+    {
+      "date": "2025-07-14",
+      "rain_today": 2.64,
+      "rain_yesterday": 0.0,
+      "boroughs": [
+        {
+          "borough": "MANHATTAN",
+          "reports": 2,
+          "surge": false,
+          "pred_primary": 0.6718,
+          "pred_linear": 0.9342
+        },
+        {
+          "borough": "BRONX",
+          "reports": 5,
+          "surge": true,
+          "pred_primary": 0.7761,
+          "pred_linear": 0.9631
+        },
+        {
+          "borough": "BROOKLYN",
+          "reports": 11,
+          "surge": true,
+          "pred_primary": 0.9661,
+          "pred_linear": 0.9956
+        },
+        {
+          "borough": "QUEENS",
+          "reports": 20,
+          "surge": true,
+          "pred_primary": 0.9823,
+          "pred_linear": 0.9977
+        },
+        {
+          "borough": "STATEN ISLAND",
+          "reports": 19,
+          "surge": true,
+          "pred_primary": 0.9228,
+          "pred_linear": 0.9898
+        }
+      ]
+    },
+    {
+      "date": "2024-08-18",
+      "rain_today": 2.29,
+      "rain_yesterday": 0.04,
+      "boroughs": [
+        {
+          "borough": "MANHATTAN",
+          "reports": 2,
+          "surge": false,
+          "pred_primary": 0.5685,
+          "pred_linear": 0.8261
+        },
+        {
+          "borough": "BRONX",
+          "reports": 16,
+          "surge": true,
+          "pred_primary": 0.6905,
+          "pred_linear": 0.8973
+        },
+        {
+          "borough": "BROOKLYN",
+          "reports": 5,
+          "surge": true,
+          "pred_primary": 0.9484,
+          "pred_linear": 0.987
+        },
+        {
+          "borough": "QUEENS",
+          "reports": 15,
+          "surge": true,
+          "pred_primary": 0.9727,
+          "pred_linear": 0.993
+        },
+        {
+          "borough": "STATEN ISLAND",
+          "reports": 2,
+          "surge": false,
+          "pred_primary": 0.8849,
+          "pred_linear": 0.9701
+        }
+      ]
+    },
+    {
+      "date": "2026-11-26",
+      "rain_today": 2.18,
+      "rain_yesterday": 0.0,
+      "boroughs": [
+        {
+          "borough": "MANHATTAN",
+          "reports": 1,
+          "surge": false,
+          "pred_primary": 0.4981,
+          "pred_linear": 0.7579
+        },
+        {
+          "borough": "BRONX",
+          "reports": 4,
+          "surge": false,
+          "pred_primary": 0.627,
+          "pred_linear": 0.852
+        },
+        {
+          "borough": "BROOKLYN",
+          "reports": 21,
+          "surge": true,
+          "pred_primary": 0.9326,
+          "pred_linear": 0.9804
+        },
+        {
+          "borough": "QUEENS",
+          "reports": 37,
+          "surge": true,
+          "pred_primary": 0.9641,
+          "pred_linear": 0.9894
+        },
+        {
+          "borough": "STATEN ISLAND",
+          "reports": 20,
+          "surge": true,
+          "pred_primary": 0.8528,
+          "pred_linear": 0.9553
+        }
+      ]
+    },
+    {
+      "date": "2024-08-06",
+      "rain_today": 2.08,
+      "rain_yesterday": 0.0,
+      "boroughs": [
+        {
+          "borough": "MANHATTAN",
+          "reports": 1,
+          "surge": false,
+          "pred_primary": 0.4554,
+          "pred_linear": 0.6926
+        },
+        {
+          "borough": "BRONX",
+          "reports": 21,
+          "surge": true,
+          "pred_primary": 0.5861,
+          "pred_linear": 0.8056
+        },
+        {
+          "borough": "BROOKLYN",
+          "reports": 6,
+          "surge": true,
+          "pred_primary": 0.921,
+          "pred_linear": 0.973
+        },
+        {
+          "borough": "QUEENS",
+          "reports": 32,
+          "surge": true,
+          "pred_primary": 0.9577,
+          "pred_linear": 0.9854
+        },
+        {
+          "borough": "STATEN ISLAND",
+          "reports": 6,
+          "surge": true,
+          "pred_primary": 0.83,
+          "pred_linear": 0.9389
+        }
+      ]
+    },
+    {
+      "date": "2024-07-13",
+      "rain_today": 2.06,
+      "rain_yesterday": 0.06,
+      "boroughs": [
+        {
+          "borough": "MANHATTAN",
+          "reports": 1,
+          "surge": false,
+          "pred_primary": 0.4841,
+          "pred_linear": 0.6962
+        },
+        {
+          "borough": "BRONX",
+          "reports": 2,
+          "surge": false,
+          "pred_primary": 0.6138,
+          "pred_linear": 0.8082
+        },
+        {
+          "borough": "BROOKLYN",
+          "reports": 2,
+          "surge": false,
+          "pred_primary": 0.929,
+          "pred_linear": 0.9734
+        },
+        {
+          "borough": "QUEENS",
+          "reports": 8,
+          "surge": true,
+          "pred_primary": 0.9621,
+          "pred_linear": 0.9856
+        },
+        {
+          "borough": "STATEN ISLAND",
+          "reports": 4,
+          "surge": false,
+          "pred_primary": 0.8456,
+          "pred_linear": 0.9399
+        }
+      ]
+    },
+    {
+      "date": "2026-08-03",
+      "rain_today": 1.93,
+      "rain_yesterday": 0.07,
+      "boroughs": [
+        {
+          "borough": "MANHATTAN",
+          "reports": 7,
+          "surge": true,
+          "pred_primary": 0.4324,
+          "pred_linear": 0.6025
+        },
+        {
+          "borough": "BRONX",
+          "reports": 11,
+          "surge": true,
+          "pred_primary": 0.5634,
+          "pred_linear": 0.7359
+        },
+        {
+          "borough": "BROOKLYN",
+          "reports": 45,
+          "surge": true,
+          "pred_primary": 0.9139,
+          "pred_linear": 0.9603
+        },
+        {
+          "borough": "QUEENS",
+          "reports": 62,
+          "surge": true,
+          "pred_primary": 0.9538,
+          "pred_linear": 0.9784
+        },
+        {
+          "borough": "STATEN ISLAND",
+          "reports": 14,
+          "surge": true,
+          "pred_primary": 0.8164,
+          "pred_linear": 0.9118
+        }
+      ]
+    }
+  ],
+  "ui_verification_vectors": [
+    {
+      "rain_today": 0.0,
+      "rain_yesterday": 0.0,
+      "borough": "MANHATTAN",
+      "prob_primary": 0.002012,
+      "prob_linear": 0.00241
+    },
+    {
+      "rain_today": 1.0,
+      "rain_yesterday": 0.0,
+      "borough": "QUEENS",
+      "prob_primary": 0.691289,
+      "prob_linear": 0.659118
+    },
+    {
+      "rain_today": 2.0,
+      "rain_yesterday": 0.5,
+      "borough": "BROOKLYN",
+      "prob_primary": 0.966408,
+      "prob_linear": 0.982207
+    }
+  ]
+}
