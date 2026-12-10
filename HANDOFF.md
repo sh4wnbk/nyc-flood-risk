@@ -3,14 +3,14 @@
 ## Current state
 - **Project:** NYC 311 Street Flooding Surge Risk (IBM AI Builders Challenge + Stanford PAI final project).
 - **Repo & branch:** `https://github.com/sh4wnbk/nyc-flood-risk.git` on `feat/nyc-flood-risk`.
-- **Exists:** Verified data & modeling pipeline (`scripts/fetch_and_split.py`, `scripts/fit_and_validate.py`, `scripts/evaluate_and_export.py`), single source of truth `app/flood_model.json` (19.6 KB), starter React app in `app/`.
-- **Interfaces:** Offline React app in `app/App.tsx` imports `./flood_model.json` only. No network calls or extra npm packages.
+- **Exists:** Verified data & modeling pipeline (`scripts/`), `app/flood_model.json` (19.6 KB), Task 1 React UI in `app/App.tsx` (passing `node tools/check.mjs`).
+- **Interfaces:** Offline React app in `app/App.tsx` imports `./flood_model.json` and `katex` (using `output: 'mathml'`; do NOT import `katex/dist/katex.min.css`).
 - **Decisions in force:** Primary model `2C_log_both` (comparison: `2C_linear`); locked test set (2024-01-01 to 2026-12-01) opened once and sealed; never let time constraints degrade quality; one task per fresh Bob chat; abort after 2 retries.
-- **Bobcoin budget:** 0 spent / ~50 total (Caps: 15 Task 1 core UI, 15 Task 2 calibration/evaluation, 10 polish/a11y, 10 reserve).
-- **Open items:** Build React UI in two focused Bob tasks, then create slides and 3-minute demo video (deadline: Fri Dec 11, 3:00 PM ET).
-- **Next first action:** Run Bob Task 1 (Core interactive risk explorer, probability curves, KaTeX formula, and before-looking guess check).
+- **Bobcoin budget:** 0.677 spent / 50.00 total.
+- **Open items:** Bob Task 2 (Locked Test Evaluation, calibration chart, model ladder, borough drift, notable 2024–2026 storms, plus 3 minor Task 1 visual fixes), then slides + 3-minute demo video (deadline: Fri Dec 11, 3:00 PM ET).
+- **Next first action:** Run Bob Task 2 in a fresh chat to replace the Task 2 placeholder section in `app/App.tsx`.
 
 ## Last task
 - **Date:** 2026-12-10
-- **Completed:** Pulled NOAA Central Park rainfall + 38,905 NYC 311 flood records (both archives, both descriptors), validated 6 specs chronologically on 2015–2023 via exact Newton-Raphson MLE, selected `2C_log_both`, opened locked 2024–2026 test set once (`-487.47` log10 score, `2.89%` avg gap, both preregistered guesses supported), and exported `app/flood_model.json`.
-- **Deviations:** Replaced SciPy BFGS/trust-ncg with exact Newton-Raphson on mean NLL to eliminate floating-point line-search errors.
+- **Completed:** Built Task 1 UI (header, model toggle, interactive rainfall sliders, 5-borough summary, SVG probability curves, KaTeX MathML equation, parameter table, before-looking guesses, startup verification gate). Passed `node tools/check.mjs` (0.677 Bobcoins).
+- **Deviations:** Removed `katex/dist/katex.min.css` import (blocked by `check.mjs`) and switched `katex.render` to `output: 'mathml'`.
