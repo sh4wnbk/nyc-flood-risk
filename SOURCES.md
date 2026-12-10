@@ -1,8 +1,8 @@
 # Sources
 
-List every dataset and outside source here: its name, where you got it (a
-link), and its license. Your agent should add to this as you go.
-
 | Data | Where it came from | License |
 | --- | --- | --- |
-| app/flips.json | Made up for the example. Delete it when you replace the example. | none |
+| NOAA NCEI Daily Summaries — Central Park (Station `USW00094728`, daily precipitation `PRCP`, 2015–2026) | https://www.ncei.noaa.gov/access/services/data/v1 | U.S. Government Work (Public Domain) |
+| NYC Open Data — 311 Service Requests from 2010 to 2019 (`76ig-c548`, `Sewer / Street Flooding (SJ)`) | https://data.cityofnewyork.us/resource/76ig-c548.json | NYC Open Data Terms of Use (Public Data) |
+| NYC Open Data — 311 Service Requests from 2020 to Present (`erm2-nwe9`, `Street Flooding (SJ)` & `Flooding on Street`) | https://data.cityofnewyork.us/resource/erm2-nwe9.json | NYC Open Data Terms of Use (Public Data) |
+| `app/flood_model.json` | Derived locally from the three public datasets above via `scripts/fetch_and_split.py`, `scripts/fit_and_validate.py`, and `scripts/evaluate_and_export.py` | Project output (MIT / Public) |
