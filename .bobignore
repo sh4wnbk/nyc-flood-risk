@@ -1,0 +1,8 @@
+# Lock out raw data, locked test splits, Python code, and history archives
+data_raw/
+scripts/
+docs/history/
+.nyc-flood-env/
+node_modules/
+package-lock.json
+.env
