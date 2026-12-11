@@ -49,7 +49,6 @@ flowchart LR
 | Part | What it does here | Evidence |
 | ---- | ----------------- | -------- |
 | IBM Bob | Scaffolded the React app, `EPSG:26918` map, Recharts curves, accessibility controls, and 16 automated tests | [`submission/PROJECT-PAGE.md`](submission/PROJECT-PAGE.md) |
-| IBM Design Language | Sharp `0px` structural corners, high-contrast hierarchy, Day/Night/System themes, 4-step text scaling, and High Contrast mode | [`app/App.css`](app/App.css) |
 
 ## Judging criteria
 
