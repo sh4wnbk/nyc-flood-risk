@@ -17,7 +17,7 @@ NYC 311 Street Flooding Surge Risk estimates the daily probability of **5 or mor
 ## AI for Good & Responsible AI
 
 - **Challenge Tracks:** Disaster Preparedness & Response · Sustainability & Environment
-- **Practical ML (Not an Add-On):** Uses a calibrated logistic regression model (`2C_log_both`) trained on 9 years of NOAA rainfall and NYC 311 data—zero hallucinations, exact probabilities, built inside a rule-governed IBM Bob workspace.
+- **Practical ML (Not an Add-On):** Uses a calibrated logistic regression model trained on 9 years of NOAA rainfall and NYC 311 data—zero hallucinations, exact probabilities, built inside a rule-governed IBM Bob workspace.
 - **Privacy:** Runs 100% client-side with zero tracking, logins, or backend servers.
 - **Fairness:** Exposes uneven borough-level flood risk rather than a single citywide average.
 - **Transparency:** Open weights (`app/flood_model.json`), preregistered hypotheses, a locked 2024–2026 test set, and a fail-closed math self-check on every load.
@@ -33,7 +33,7 @@ This repo is a working client-side proof of concept built on public historical r
 
 ```mermaid
 flowchart LR
-  noaa["NOAA Central Park<br/>Daily Rainfall"] --> mle["Python MLE Pipeline<br/>Model 2C_log_both"]
+  noaa["NOAA Central Park<br/>Daily Rainfall"] --> mle["Python MLE Pipeline<br/>Log-Rainfall Logistic Regression"]
   nyc311["NYC Open Data 311<br/>Street Flooding"] --> mle
   dcp["NYC DCP Boundaries<br/>EPSG:26918"] --> map["app/nyc_map.json"]
   mle --> model["app/flood_model.json<br/>+ verification vectors"]
@@ -44,7 +44,7 @@ flowchart LR
 ```
 
 - **Rainfall & flood records:** Trained on 2015–2023 NOAA Central Park daily rainfall (`USW00094728`) and NYC 311 street-flooding requests, then evaluated once on a locked 2024–2026 test set.
-- **Model (`2C_log_both`):** Logistic regression using `ln(1 + rain)` for today's and yesterday's rainfall plus borough-specific offsets. On the locked 2024–2026 test set: mean log10 score **-0.09146**, Brier score **0.06027**, average calibration gap **0.02889**.
+- **Model:** Logistic regression using `ln(1 + rain)` for today's and yesterday's rainfall plus borough-specific offsets. On the locked 2024–2026 test set: mean log10 score **-0.09146**, Brier score **0.06027**, average calibration gap **0.02889**.
 - **IBM Bob:** Built inside a rule-governed workspace (`AGENTS.md` + `.bob/rules/hackathon.md`) to scaffold the React interface, `EPSG:26918` borough map, Recharts curves, and 16 automated tests.
 - **Static delivery:** Everything runs in the browser on GitHub Pages with zero backend servers or API keys.
 
@@ -99,6 +99,7 @@ node tools/check.mjs
 ---
 
 Data sources: NOAA NCEI Daily Summaries — Central Park (`USW00094728`), NYC Open Data 311 Service Requests (`76ig-c548`, `erm2-nwe9`), and NYC Department of City Planning Borough Boundaries (`gthc-hcne`, projected to `EPSG:26918`).
+
 
 
 
