@@ -32,6 +32,7 @@
   --guess-no-bg:  #fef2f2;
   --guess-no-bdr: #fecaca;
   --row-hi-bg:    #eff6ff;
+  --card-active-bg: #eef4fb;
   --font-scale:   1;
 }
 
@@ -54,6 +55,7 @@
   --guess-no-bg:  #2b1417;
   --guess-no-bdr: #da3633;
   --row-hi-bg:    #162436;
+  --card-active-bg: #1c2838;
 }
 
 /* High contrast overlay */
@@ -81,6 +83,7 @@
   --guess-no-bg:  #240d10;
   --guess-no-bdr: #f87171;
   --row-hi-bg:    #0f243d;
+  --card-active-bg: #132942;
 }
 
 /* ── App Shell ─────────────────────────────────────────────────────────────── */
@@ -107,7 +110,7 @@ body {
 :focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
-  border-radius: 3px;
+  border-radius: 0;
 }
 
 .app-shell {
@@ -121,7 +124,7 @@ body {
   background: var(--surface);
   border: 1px solid var(--border);
   border-top: none;
-  border-radius: 0 0 14px 14px;
+  border-radius: 0;
   margin: 0;
   padding: 16px 20px 14px;
   position: sticky;
@@ -230,7 +233,7 @@ body {
   list-style: none;
   background: var(--surface-muted);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 0;
 }
 
 @media (max-width: 720px) {
@@ -247,7 +250,7 @@ body {
   width: 100%;
   padding: 9px 14px;
   border: 1.5px solid transparent;
-  border-radius: 8px;
+  border-radius: 0;
   background: transparent;
   font-size: 0.8125rem;
   font-weight: 600;
@@ -302,7 +305,7 @@ body {
 .verify-error {
   background: #fce8e6;
   border: 2px solid #c0392b;
-  border-radius: 8px;
+  border-radius: 0;
   padding: 14px 18px;
   margin: 20px 0;
   color: #7b241c;
@@ -319,7 +322,7 @@ body {
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 0;
   padding: 1.375rem 1.5rem;
 }
 
@@ -388,7 +391,7 @@ body {
 .metric-card {
   background: var(--surface-muted);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 0;
   padding: 14px 16px;
 }
 
@@ -600,7 +603,7 @@ body {
   align-items: center;
   justify-content: center;
   background: var(--surface-muted);
-  border-radius: 10px;
+  border-radius: 0;
   padding: 8px;
 }
 
@@ -634,7 +637,7 @@ body {
 .callout-amber {
   background: var(--callout-bg);
   border: 1px solid var(--callout-bdr);
-  border-radius: 8px;
+  border-radius: 0;
   padding: 12px 14px;
   font-size: 0.8125rem;
   line-height: 1.7;
@@ -642,7 +645,7 @@ body {
 }
 
 .guess-card {
-  border-radius: 10px;
+  border-radius: 0;
   padding: 14px 16px;
   margin-bottom: 12px;
   color: var(--text);
@@ -722,7 +725,7 @@ body {
   background: var(--surface);
   border: 1px solid var(--border);
   border-left-width: 6px;
-  border-radius: 12px;
+  border-radius: 0;
   padding: 1.25rem 1.5rem;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
   flex: 1;
@@ -771,4 +774,38 @@ body {
   padding-top: 10px;
   border-top: 1px solid var(--border);
   line-height: 1.6;
+}
+
+/* ── Borough Strip Active Card ────────────────────────────────────────────── */
+.borough-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 8px;
+  border-radius: 0;
+  cursor: pointer;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.borough-card.is-selected {
+  border-color: var(--accent);
+  background: var(--card-active-bg);
+}
+
+.borough-card-name {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.borough-card.is-selected .borough-card-name {
+  color: var(--text);
+}
+
+.borough-card-pct {
+  font-size: 0.9375rem;
+  font-weight: 800;
 }

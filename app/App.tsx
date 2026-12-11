@@ -634,23 +634,19 @@ export default function App() {
               const isSelected = borough === selectedBorough;
               return (
                 <button key={borough}
+                  type="button"
+                  className={`borough-card${isSelected ? ' is-selected' : ''}`}
                   onClick={() => setSelectedBorough(borough)}
                   aria-pressed={isSelected}
-                  aria-label={`${titleCase(borough)}: ${pct(prob)} surge probability`}
-                  style={{
-                    display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6,
-                    padding: '12px 8px', borderRadius: 10, cursor: 'pointer',
-                    border: `2px solid ${isSelected ? 'var(--accent)' : 'var(--border)'}`,
-                    background: isSelected ? 'var(--text)' : 'var(--surface)',
-                  }}>
-                  <div style={{ fontSize: '0.75rem', fontWeight: 700, color: isSelected ? 'var(--surface)' : 'var(--text-muted)' }}>
+                  aria-label={`${titleCase(borough)}: ${pct(prob)} surge probability`}>
+                  <div className="borough-card-name">
                     {titleCase(borough)}
                   </div>
                   <div className="risk-bar-track" style={{ width: '100%' }}>
                     <div className="risk-bar-fill"
                       style={{ width: `${(prob * 100).toFixed(1)}%`, background: riskBarColor(prob) }} />
                   </div>
-                  <div style={{ fontSize: '0.9375rem', fontWeight: 800, color: isSelected ? 'var(--surface)' : riskBarColor(prob) }}>
+                  <div className="borough-card-pct" style={{ color: riskBarColor(prob) }}>
                     {pct(prob)}
                   </div>
                 </button>
