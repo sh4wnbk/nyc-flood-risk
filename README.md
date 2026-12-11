@@ -1,56 +1,91 @@
-# Probability for AI final project starter bundle
+![NYC 311 Street Flooding Surge Risk](thumbnail/thumbnail.svg)
 
-This folder has templates and instructions for your final project. You can use it with any AI tool.
+NYC 311 Street Flooding Surge Risk estimates the daily probability of **5 or more 311 street-flooding reports** in each NYC borough from today's and yesterday's rainfall at Central Park.
 
-**Is the final project optional?** Yes, it's optional. Finishing it adds a gold star to your certificate that links to your project, and it can also make up one missed section.
+**Calibrated borough risk. Not a flat rainfall guess.**
 
-## What you submit
+**[Open the live app](https://sh4wnbk.github.io/nyc-flood-risk/)**
 
-1. A thumbnail. This is one 16:9 picture of at least 640 × 360 pixels, like
-   the ones on YouTube, and every project needs one. Start from
-   `thumbnail/thumbnail-template.png`, or the `.svg` beside it.
-2. A 60-second video about your project. Plan it with
-   `video/VIDEO-SCRIPT.md`. If you're under 18, don't make a video.
-3. A PDF writeup of at most two pages, or a website. Start the writeup from
-   `writeup/WRITEUP-TEMPLATE.md`, and build a website in the `app/` folder.
+**[Watch the video](#)** · **[See the slides](#)** *(update links once uploaded)*
 
-Read `AI-POLICY.md` before you start.
+| 1. Predict (Flood Risk Planner) | 2. Observe (Real Storms & Trends) | 3. Audit (Model & Calibration) |
+| :-----------------------------: | :-------------------------------: | :----------------------------: |
+| ![Tab 1: Rainfall sliders, EPSG:26918 NYC map, and Live Surge Brief](docs/screenshots/tab1_predict.png) | ![Tab 2: Notable storms and preregistered guesses](docs/screenshots/tab2_observe.png) | ![Tab 3: Calibration bins and model comparison](docs/screenshots/tab3_audit.png) |
 
-## If you build with a coding agent
+## Who it's for
 
-Coding agents (Claude Code, Codex, Antigravity, OpenCode, Qwen Code, Cursor
-or Copilot) read `AGENTS.md` (or `CLAUDE.md`, `GEMINI.md` or `QWEN.md`, which
-point to it) on their own. It tells your agent the rules your website must
-follow and how to work with you. Open this folder in your tool and say what
-you want to build.
+NYC residents, community groups, and local planners are the users: people who need to know how unevenly a rainstorm hits the five boroughs before water pools on the street. At `1.0"` of rain today (`0.0"` yesterday), Queens carries a **69.1%** surge probability while Manhattan sits at **7.6%**.
 
-## If you build in a chat app
+This repo is a working client-side proof of concept built on public historical records. It is not connected to a live municipal alerting feed yet.
 
-Chat apps, such as Gemini with Canvas, ChatGPT, Claude, DeepSeek or Kimi,
-don't read files from this folder. Paste the box in `PROMPT.md` into your
-first message instead.
+## How it works
 
-## Check your website
+```mermaid
+flowchart LR
+  noaa["NOAA Central Park<br/>Daily Rainfall"] --> mle["Python MLE Pipeline<br/>Model 2C_log_both"]
+  nyc311["NYC Open Data 311<br/>Street Flooding"] --> mle
+  dcp["NYC DCP Boundaries<br/>EPSG:26918"] --> map["app/nyc_map.json"]
+  mle --> model["app/flood_model.json<br/>+ verification vectors"]
+  model --> check["Fail-closed UI self-check<br/>tolerance < 1e-4"]
+  map --> app["React App<br/>built with IBM Bob"]
+  check --> app
+  app --> pages["GitHub Pages<br/>107 KB static bundle"]
+```
 
-Your website must pass the course's checks before it can be published (see
-`AGENTS.md`, "Rules the website must follow").
+- **Rainfall & flood records:** Trained on 2015–2023 NOAA Central Park daily rainfall (`USW00094728`) and NYC 311 street-flooding requests, then evaluated once on a locked 2024–2026 test set.
+- **Model (`2C_log_both`):** Logistic regression using `ln(1 + rain)` for today's and yesterday's rainfall plus borough-specific offsets. On the locked 2024–2026 test set: mean log10 score **-0.09146**, Brier score **0.06027**, average calibration gap **0.02889**.
+- **IBM Bob:** Built inside a rule-governed workspace (`AGENTS.md` + `.bob/rules/hackathon.md`) to scaffold the React interface, `EPSG:26918` borough map, Recharts curves, and 16 automated tests.
+- **Static delivery:** Everything runs in the browser on GitHub Pages with zero backend servers or API keys.
 
-- If you have Node.js, run `node tools/check.mjs` in this folder. It lists
-  anything to fix, by file and line. To preview the site, run `npm install`
-  once, then `npm run dev`.
-- If you don't have Node.js, upload your `app/` folder in the website part of
-  the submit form. The form checks the rules and shows your site running.
+## What is verified
 
-## What's in here
+- **Fail-closed startup check:** Every time the app loads, it recomputes its live sigmoid math against `ui_verification_vectors` in `app/flood_model.json` and fails closed if any value drifts by `> 1e-4`.
+- **Python model tests (`tests/test_model.py`):** **7/7 passing** — verifies JSON integrity, exact `ln(1 + rain)` sigmoid math (`< 1e-5`), strict monotonicity across all five boroughs, and borough risk ordering (`Queens > Brooklyn > Staten Island > Bronx > Manhattan`).
+- **Node data & asset tests (`tests/app_data.test.mjs`):** **9/9 passing** — verifies all five boroughs exist in both JSON files, non-empty SVG paths, valid Central Park station coordinates, and the 1280×720 thumbnail.
+- **Bundle & compliance gate (`tools/check.mjs`):** Passing at **4 files, 75 KB code, 32 KB data**.
 
-| Path | What it is |
-| --- | --- |
-| `app/` | Your website. `App.tsx` is a small example to replace. |
-| `AGENTS.md` | Instructions for your AI agent. |
-| `PROMPT.md` | The same rules, to paste into a chat app. |
-| `AI-POLICY.md` | The AI policy for your project. |
-| `AI-NOTES.md` | A running list of what your AI did and what you did. |
-| `SOURCES.md` | Where every dataset came from, and its license. |
-| `tools/check.mjs` | Checks your website against the rules. |
-| `writeup/`, `thumbnail/`, `video/` | Templates for the other things you submit. |
-| `package.json`, `index.html`, `dev/`, `vite.config.js` | For the local preview only. |
+## Built with IBM
+
+| Part | What it does here | Evidence |
+| ---- | ----------------- | -------- |
+| IBM Bob | Scaffolded the React app, `EPSG:26918` map, Recharts curves, accessibility controls, and 16 automated tests | [`submission/PROJECT-PAGE.md`](submission/PROJECT-PAGE.md) |
+| IBM Design Language | Sharp `0px` structural corners, high-contrast hierarchy, Day/Night/System themes, 4-step text scaling, and High Contrast mode | [`app/App.css`](app/App.css) |
+
+## Judging criteria
+
+| Criterion | Where this project stands | Evidence |
+| --------- | ------------------------- | -------- |
+| Technical Execution | Live GitHub Pages deployment, fail-closed math verification, 16 automated tests, and strict bundle checks | [`tests/test_model.py`](tests/test_model.py), [`tests/app_data.test.mjs`](tests/app_data.test.mjs) |
+| Innovation | Preregistered hypotheses before looking at test data, self-verifying JSON vectors, and rule-governed IBM Bob guardrails | [`app/flood_model.json`](app/flood_model.json) |
+| Challenge Fit & Real-World Impact | Addresses uneven urban flood risk across NYC boroughs using real NOAA and NYC 311 data (AI for Good) | [Live App](https://sh4wnbk.github.io/nyc-flood-risk/) |
+| Feasibility & Implementation | 100% client-side 107 KB bundle on GitHub Pages — zero hosting cost, open public data, reproducible pipeline | [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) |
+
+## What runs where
+
+| Where | What | At visit time |
+| ----- | ---- | ------------- |
+| GitHub Pages | The React app, `flood_model.json`, and `nyc_map.json` | Serves static files only; calls no external API |
+| Local / Offline | Python MLE fitting, `scripts/build_thumbnail.py`, and the 16-test verification suite | Run ahead of deployment |
+
+## Limits and what's next
+
+- **Single rain gauge:** Uses Central Park (`USW00094728`) daily totals; localized cloudbursts in outer boroughs can be missed.
+- **Daily resolution:** Hourly rain intensity (inches/hour) is planned next to capture flash-flooding spikes.
+- **Historical inputs:** Nothing is live yet; connecting to National Weather Service (NWS) forecast feeds and local elevation/drainage layers is the next step.
+
+## Run locally & test
+
+```bash
+npm install
+npm run dev
+```
+
+```bash
+python -m unittest discover -s tests -v
+node --test tests/app_data.test.mjs
+node tools/check.mjs
+```
+
+---
+
+Data sources: NOAA NCEI Daily Summaries — Central Park (`USW00094728`), NYC Open Data 311 Service Requests (`76ig-c548`, `erm2-nwe9`), and NYC Department of City Planning Borough Boundaries (`gthc-hcne`, projected to `EPSG:26918`).
