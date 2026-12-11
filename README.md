@@ -14,6 +14,15 @@ NYC 311 Street Flooding Surge Risk estimates the daily probability of **5 or mor
 | :-------------------------------: | :----------------------------: | :------------------------------: |
 | ![Tab 2: Notable storms and preregistered guesses](docs/screenshots/tab2_observe.png) | ![Tab 3: Calibration bins and model comparison](docs/screenshots/tab3_audit.png) | ![All 16 automated tests and check.mjs passing](docs/screenshots/tests_green.png) |
 
+## AI for Good & Responsible AI
+
+- **Challenge Tracks:** Disaster Preparedness & Response · Sustainability & Environment
+- **Practical ML (Not an Add-On):** Uses a calibrated logistic regression model (`2C_log_both`) trained on 9 years of NOAA rainfall and NYC 311 data—zero hallucinations, exact probabilities, built inside a rule-governed IBM Bob workspace.
+- **Privacy:** Runs 100% client-side with zero tracking, logins, or backend servers.
+- **Fairness:** Exposes uneven borough-level flood risk rather than a single citywide average.
+- **Transparency:** Open weights (`app/flood_model.json`), preregistered hypotheses, a locked 2024–2026 test set, and a fail-closed math self-check on every load.
+- **Accessibility:** Day/Night/System themes, High Contrast mode, 4-step text scaling, and keyboard/ARIA support.
+
 ## Who it's for
 
 NYC residents, community groups, and local planners are the users: people who need to know how unevenly a rainstorm hits the five boroughs before water pools on the street. At `1.0"` of rain today (`0.0"` yesterday), Queens carries a **69.1%** surge probability while Manhattan sits at **7.6%**.
@@ -90,5 +99,6 @@ node tools/check.mjs
 ---
 
 Data sources: NOAA NCEI Daily Summaries — Central Park (`USW00094728`), NYC Open Data 311 Service Requests (`76ig-c548`, `erm2-nwe9`), and NYC Department of City Planning Borough Boundaries (`gthc-hcne`, projected to `EPSG:26918`).
+
 
 
