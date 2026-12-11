@@ -8,7 +8,7 @@ NYC 311 Street Flooding Surge Risk estimates the daily probability of **5 or mor
 
 **[Open the live app](https://sh4wnbk.github.io/nyc-flood-risk/)**
 
-**Presentation Video:** [Demo Walkthrough (MP4)](https://drive.google.com/file/d/1VeehkFJHDC-FWt6KhcdtzFv2u-wo86wt/view?usp=sharing)** · **Presentation Slides:** [Google Slides Deck](https://docs.google.com/presentation/d/14rBZttgg3ZaED1Jxj-tr4xLXKFgBCBVZjUdnZbc15_M/edit?usp=sharing)**
+**Presentation Video:** [Demo Walkthrough](https://drive.google.com/file/d/1VeehkFJHDC-FWt6KhcdtzFv2u-wo86wt/view?usp=sharing) · **Presentation Slides:** [Google Slides Deck](https://docs.google.com/presentation/d/14rBZttgg3ZaED1Jxj-tr4xLXKFgBCBVZjUdnZbc15_M/edit?usp=sharing)
 | 2. Observe (Real Storms & Trends) | 3. Audit (Model & Calibration) | Automated Verification (IBM Bob) |
 | :-------------------------------: | :----------------------------: | :------------------------------: |
 | ![Tab 2: Notable storms and preregistered guesses](docs/screenshots/tab2_observe.png) | ![Tab 3: Calibration bins and model comparison](docs/screenshots/tab3_audit.png) | ![All 31 automated tests and check.mjs passing](docs/screenshots/tests_green.png) |
