@@ -170,7 +170,7 @@ body {
   gap: 2px;
   background: var(--surface-muted);
   border: 1px solid var(--border);
-  border-radius: 20px;
+  border-radius: 0;
   padding: 2px 4px;
 }
 
@@ -185,7 +185,7 @@ body {
 
 .a11y-btn {
   padding: 3px 9px;
-  border-radius: 16px;
+  border-radius: 0;
   border: none;
   background: transparent;
   font-size: 0.6875rem;
@@ -210,7 +210,7 @@ body {
   font-size: 0.6875rem;
   font-weight: 700;
   padding: 3px 10px;
-  border-radius: 20px;
+  border-radius: 0;
   background: #ede9fe;
   color: #5b21b6;
   white-space: nowrap;
@@ -448,7 +448,7 @@ body {
   font-size: 0.6875rem;
   font-weight: 700;
   padding: 2px 9px;
-  border-radius: 20px;
+  border-radius: 0;
   white-space: nowrap;
 }
 
@@ -468,7 +468,7 @@ body {
 
 .preset-btn {
   padding: 5px 12px;
-  border-radius: 20px;
+  border-radius: 0;
   border: 1.5px solid var(--border);
   background: var(--surface-muted);
   font-size: 0.8125rem;
@@ -525,19 +525,19 @@ body {
   font-size: 0.8125rem;
   font-weight: 700;
   padding: 3px 12px;
-  border-radius: 20px;
+  border-radius: 0;
 }
 
 .risk-bar-track {
   height: 10px;
   background: var(--border);
-  border-radius: 6px;
+  border-radius: 0;
   overflow: hidden;
 }
 
 .risk-bar-fill {
   height: 100%;
-  border-radius: 6px;
+  border-radius: 0;
   transition: width 0.2s ease;
 }
 
@@ -694,7 +694,7 @@ body {
 .source-pill {
   display: inline-block;
   padding: 4px 10px;
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--surface);
   border: 1px solid var(--border);
   font-size: 0.75rem;
@@ -809,3 +809,4 @@ body {
   font-size: 0.9375rem;
   font-weight: 800;
 }
+
