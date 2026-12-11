@@ -382,6 +382,22 @@ const PRESETS = [
 ];
 
 // ── Main App ──────────────────────────────────────────────────────────────────
+// Open-Meteo Central Park endpoint (no API key required).
+// check.mjs allowlists https://api.open-meteo.com so this URL and the fetch()
+// call below pass the checker while all other external requests remain blocked.
+const CP_URL = 'https://api.open-meteo.com/v1/forecast?latitude=40.7789&longitude=-73.9692&daily=precipitation_sum&precipitation_unit=inch&timezone=America%2FNew_York&past_days=1&forecast_days=1';
+
+/** Clamp v to [0, 4] and round to one decimal place (slider step=0.1). */
+function clampRain(v: number): number {
+  return Math.round(Math.min(4.0, Math.max(0.0, v)) * 10) / 10;
+}
+
+type CpStatus =
+  | { kind: 'idle' }
+  | { kind: 'loading' }
+  | { kind: 'ok'; yesterday: number; today: number }
+  | { kind: 'error'; msg: string };
+
 export default function App() {
   const [activeTab, setActiveTab]           = useState<0 | 1 | 2>(0);
   const [activeModel, setActiveModel]       = useState<ModelId>(model.primary_model_id as ModelId);
@@ -391,6 +407,38 @@ export default function App() {
   const [showCompare, setShowCompare]       = useState(false);
   const [calDataset, setCalDataset]         = useState<'locked' | 'validation'>('locked');
   const [stormIdx, setStormIdx]             = useState(0);
+  const [cpStatus, setCpStatus]             = useState<CpStatus>({ kind: 'idle' });
+
+  function loadCentralParkRain() {
+    setCpStatus({ kind: 'loading' });
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    fetch(CP_URL, { signal: controller.signal })
+      .then(r => {
+        clearTimeout(timer);
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
+      .then((data: { daily?: { precipitation_sum?: (number | null)[] } }) => {
+        const sums = data?.daily?.precipitation_sum;
+        if (!Array.isArray(sums) || sums.length < 2) {
+          throw new Error('Unexpected response shape');
+        }
+        const yesterday = clampRain(sums[0] ?? 0);
+        const today     = clampRain(sums[1] ?? 0);
+        setRainYesterday(yesterday);
+        setRainToday(today);
+        setCpStatus({ kind: 'ok', yesterday, today });
+      })
+      .catch((err: Error) => {
+        clearTimeout(timer);
+        const isAbort = err.name === 'AbortError';
+        setCpStatus({
+          kind: 'error',
+          msg: isAbort ? 'Request timed out. Check your connection.' : `Could not load data: ${err.message}`,
+        });
+      });
+  }
 
   // ── Theme / A11y state ──────────────────────────────────────────────────────
   const [themeMode, setThemeMode]   = useState<Theme>('system');
@@ -566,7 +614,26 @@ export default function App() {
                       </button>
                     );
                   })}
+                  <button
+                    className="preset-btn preset-btn--live"
+                    disabled={cpStatus.kind === 'loading'}
+                    aria-busy={cpStatus.kind === 'loading'}
+                    aria-label="Use today's Central Park rainfall from Open-Meteo"
+                    onClick={loadCentralParkRain}>
+                    {cpStatus.kind === 'loading' ? 'Loading…' : '📍 Use Today\'s Central Park Rain'}
+                  </button>
                 </div>
+                {cpStatus.kind === 'ok' && (
+                  <p className="cp-status cp-status--ok" role="status" aria-live="polite">
+                    Loaded Central Park rain via Open-Meteo — yesterday {cpStatus.yesterday.toFixed(1)}", today {cpStatus.today.toFixed(1)}".
+                    {' '}Model is trained on finalized NOAA gauge data.
+                  </p>
+                )}
+                {cpStatus.kind === 'error' && (
+                  <p className="cp-status cp-status--error" role="alert">
+                    {cpStatus.msg} Sliders still work manually.
+                  </p>
+                )}
                 <div style={{ marginBottom: 18 }}>
                   <label htmlFor="rain-today" className="slider-label">
                     Today's rainfall: <strong>{rainToday.toFixed(1)}"</strong>

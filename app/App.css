@@ -485,6 +485,49 @@ body {
   color: #fff;
 }
 
+.preset-btn--live {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.preset-btn--live:hover:not(:disabled),
+.preset-btn--live:focus-visible {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.preset-btn--live:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+[data-hc="on"] .preset-btn--live {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent);
+}
+
+/* ── Central Park live-rain status line ─────────────────────────────────────── */
+.cp-status {
+  font-size: 0.8125rem;
+  margin: -8px 0 14px;
+  padding: 6px 10px;
+  border-left: 3px solid;
+  border-radius: 0;
+}
+
+.cp-status--ok {
+  border-left-color: var(--risk-low);
+  background: var(--guess-ok-bg);
+  color: var(--text);
+}
+
+.cp-status--error {
+  border-left-color: var(--risk-high);
+  background: var(--guess-no-bg);
+  color: var(--text);
+}
+
 /* ── Slider labels ──────────────────────────────────────────────────────────── */
 .slider-label {
   display: block;

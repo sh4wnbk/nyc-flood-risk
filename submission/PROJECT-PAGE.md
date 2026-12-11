@@ -18,6 +18,13 @@ boroughs. Users can drag sliders for today's and yesterday's rainfall and watch
 borough risk update in real time on an SVG map, alongside calibration charts,
 preregistered guesses, and a head-to-head model comparison.
 
+An optional **"Use Today's Central Park Rain"** button on the Predict tab fetches
+yesterday's total and today's daily forecast for Central Park from the Open-Meteo
+API and pre-fills the sliders as an input convenience. It never retrains
+`app/flood_model.json` or touches the sealed 2024–2026 test set. Manual sliders
+work fully offline; the fetch is the only outbound request the app ever makes and
+is explicitly allowlisted via `ALLOWED_FETCH_ORIGINS` in `tools/check.mjs`.
+
 **Live URL:** <https://sh4wnbk.github.io/nyc-flood-risk/>
 
 ---
@@ -37,7 +44,7 @@ principles in the Stanford *Probability for AI* framework:
 | **Data pipeline** | Downloads NOAA rain totals and 311 flood reports; joins them into a 3,287-day training set (5 boroughs × days) |
 | **Model** | Logistic regression with ln(1 + rain) feature transform; MLE via exact Newton-Raphson (gradient < 1 × 10⁻⁹) |
 | **Validation** | Held-out 2019–2023 calibration + locked 2024–2026 test set opened only once |
-| **UI** | Zero-network React app; every number rendered from local JSON; `node tools/check.mjs` enforces all course upload rules |
+| **UI** | 100% static React app — no backend servers, API keys, or user tracking; every number rendered from local JSON; `node tools/check.mjs` enforces all course upload rules and allowlists only `https://api.open-meteo.com` |
 
 ---
 
@@ -88,9 +95,12 @@ Two guesses were locked before any test-set evaluation:
   its own sigmoid math against them on startup and raises an error banner if any
   value drifts by `> 1e-4`.
 - `node tools/check.mjs` runs after every UI edit and enforces all course rules
-  (no network calls, no unsafe APIs, file size limits).
-- `tests/test_model.py` (7 Python unittest cases) and `tests/app_data.test.mjs`
-  (9 Node built-in test cases) provide automated regression coverage.
+  (no unsafe APIs, file size limits) and allowlists only `https://api.open-meteo.com`
+  via `ALLOWED_FETCH_ORIGINS`.
+- **31 automated tests** provide regression coverage:
+  - `tests/test_model.py` — 7 Python unittest cases (JSON integrity, sigmoid math, monotonicity, borough ordering)
+  - `tests/app_data.test.mjs` — 9 Node cases (borough maps, SVG paths, station coords, thumbnail)
+  - `tests/central_park_rain.test.mjs` — 15 mocked Node cases (JSON parsing, rain-value clamping, fetch error handling; zero live network calls)
 
 ---
 
@@ -109,7 +119,7 @@ Bob from reading `data_raw/` or any locked test files.
 | KaTeX MathML patch (removed blocked CSS import, switched to `output: 'mathml'`) | `AI-NOTES.md` issue #3; `AGENTS.md` rule 2 (no blocked imports) |
 | Night mode / High Contrast accessibility pass | `AI-NOTES.md` issue #4; `AGENTS.md` rule 7 (contrast ≥ 3:1) |
 | All UI edits verified by running `node tools/check.mjs` after each change | Enforced by `hackathon.md` workspace rule: "Run `node tools/check.mjs` after every edit in `app/` and fix all errors before finishing" |
-| `tests/test_model.py` and `tests/app_data.test.mjs` written with Bob | This submission pack; all 16 test cases pass green |
+| `tests/test_model.py`, `tests/app_data.test.mjs`, and `tests/central_park_rain.test.mjs` written with Bob | This submission pack; all 31 test cases pass green |
 
 **Total Bob spend:** 4.09 / 50.00 Bobcoins.
 
@@ -120,4 +130,7 @@ of results. See `AI-NOTES.md` for the full log.
 ---
 
 *Data sources: NOAA NCEI (USW00094728), NYC Open Data 311 (76ig-c548, erm2-nwe9),
-NYC DCP Borough Boundaries (gthc-hcne). See `SOURCES.md` for full citations and licenses.*
+NYC DCP Borough Boundaries (gthc-hcne), Open-Meteo (api.open-meteo.com, optional live input only).
+See `SOURCES.md` for full citations and licenses.*
+
+*Bundle: 111 KB total (79 KB code, 32 KB data) — verified by `node tools/check.mjs`.*

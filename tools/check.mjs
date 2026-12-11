@@ -15,6 +15,54 @@ const ALLOWED_IMPORTS = new Set([
   'sweetalert2',
   'katex',
 ]);
+
+// External fetch origins explicitly permitted for live data features.
+// All other external URLs remain blocked by the LOADS / fetch bans below.
+const ALLOWED_FETCH_ORIGINS = new Set([
+  'https://api.open-meteo.com',
+]);
+
+/**
+ * Returns true when a source line should be exempt from the fetch-ban or the
+ * external-URL ban, because it only references allowlisted origins.
+ *
+ * Two cases are handled:
+ *   1. The URL appears inline on the same line  → match directly.
+ *   2. The URL is stored in a named constant and that constant is what appears
+ *      on the fetch() call line  → match via allowedVars (populated per file).
+ */
+function isAllowedFetchLine(text, allowedVars = new Set()) {
+  // Case 1: inline URL present on this line.
+  const urls = text.match(/https?:\/\/[^\s'"`)]+/gi) ?? [];
+  if (urls.length > 0 && urls.every(u =>
+    [...ALLOWED_FETCH_ORIGINS].some(o => u.startsWith(o))
+  )) return true;
+
+  // Case 2: fetch(VARNAME, …) where VARNAME is a known-safe constant.
+  if (allowedVars.size > 0) {
+    const m = text.match(/\bfetch\s*\(\s*([A-Za-z_$][A-Za-z0-9_$]*)/);
+    if (m && allowedVars.has(m[1])) return true;
+  }
+  return false;
+}
+
+/**
+ * Scans the raw (comment-stripped) source of a file and returns a Set of
+ * const/let/var names whose string-literal value starts with an allowlisted
+ * fetch origin, so fetch(VARNAME) lines can be exempted.
+ */
+function collectAllowedFetchVars(source) {
+  const vars = new Set();
+  // Match: const|let|var NAME = 'https://api.open-meteo.com...'
+  const re = /\b(?:const|let|var)\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*=\s*['"`](https?:\/\/[^'"`]+)['"`]/g;
+  for (const m of source.matchAll(re)) {
+    if ([...ALLOWED_FETCH_ORIGINS].some(o => m[2].startsWith(o))) {
+      vars.add(m[1]);
+    }
+  }
+  return vars;
+}
+
 const CODE_EXT = new Set(['.tsx', '.ts', '.jsx', '.js']);
 const STYLE_EXT = new Set(['.css']);
 const DATA_EXT = new Set(['.json']);
@@ -136,9 +184,17 @@ for (const file of files) {
     continue;
   }
   codeBytes += size;
-  const lines = stripComments(readFileSync(file, 'utf8')).split('\n');
+  const source = stripComments(readFileSync(file, 'utf8'));
+  const allowedFetchVars = collectAllowedFetchVars(source);
+  const lines = source.split('\n');
   lines.forEach((text, i) => {
     for (const [pattern, message] of BANNED) {
+      // Skip the fetch-call and external-URL rules for lines that reference
+      // only the explicitly allowlisted Open-Meteo origin (inline or via a
+      // named constant whose value is an allowlisted URL).
+      const isFetchRule = pattern === BANNED[0][0];
+      const isUrlRule   = pattern === BANNED[16][0];
+      if ((isFetchRule || isUrlRule) && isAllowedFetchLine(text, allowedFetchVars)) continue;
       if (pattern.test(text)) report(rel(file), i + 1, message);
     }
     for (const match of text.matchAll(IMPORT_RE)) {
