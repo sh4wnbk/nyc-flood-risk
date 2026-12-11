@@ -1,4 +1,4 @@
-![NYC 311 Street Flooding Surge Risk](thumbnail/thumbnail.svg)
+# NYC 311 Street Flooding Surge Risk
 
 NYC 311 Street Flooding Surge Risk estimates the daily probability of **5 or more 311 street-flooding reports** in each NYC borough from today's and yesterday's rainfall at Central Park.
 
@@ -89,3 +89,4 @@ node tools/check.mjs
 ---
 
 Data sources: NOAA NCEI Daily Summaries — Central Park (`USW00094728`), NYC Open Data 311 Service Requests (`76ig-c548`, `erm2-nwe9`), and NYC Department of City Planning Borough Boundaries (`gthc-hcne`, projected to `EPSG:26918`).
+
