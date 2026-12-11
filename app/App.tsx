@@ -117,7 +117,7 @@ function ProbCurves({
   return (
     <svg viewBox={`0 0 ${W} ${H}`} role="img"
       aria-label="Surge probability vs today's rainfall, all 5 boroughs"
-      style={{ width: '100%', maxWidth: W, display: 'block', margin: '0 auto', background: 'var(--surface-muted)', borderRadius: 8 }}>
+      style={{ width: '100%', maxWidth: W, display: 'block', margin: '0 auto', background: 'var(--surface-muted)', borderRadius: 0 }}>
       {yTicks.map(t => (
         <g key={t}>
           <line x1={PL} x2={W - PR} y1={toSvgY(t)} y2={toSvgY(t)} stroke="var(--grid-line)" strokeWidth={1} />
@@ -166,7 +166,7 @@ function ReliabilityDiagram({ bins }: { bins: { bin: string; n: number; pred: nu
   return (
     <svg viewBox={`0 0 ${W} ${H}`} role="img"
       aria-label="Reliability diagram: predicted vs observed surge rate"
-      style={{ width: '100%', maxWidth: W, display: 'block', margin: '0 auto', background: 'var(--surface-muted)', borderRadius: 8 }}>
+      style={{ width: '100%', maxWidth: W, display: 'block', margin: '0 auto', background: 'var(--surface-muted)', borderRadius: 0 }}>
       {ticks.map(t => (
         <g key={t}>
           <line x1={PL} x2={W - PR} y1={toY(t)} y2={toY(t)} stroke="var(--grid-line)" strokeWidth={1} />
@@ -269,7 +269,7 @@ function NycMap({
         <div className="map-legend" aria-label="Risk color legend">
           {TIERS.map(t => (
             <div key={t.label} className="map-legend-item">
-              <span style={{ width: 12, height: 12, borderRadius: 3, background: t.color, display: 'inline-block' }} />
+              <span style={{ width: 12, height: 12, borderRadius: 0, background: t.color, display: 'inline-block' }} />
               {t.label}
             </div>
           ))}
@@ -296,7 +296,7 @@ function StormBarChart({ storm }: {
   return (
     <svg viewBox={`0 0 ${W} ${H}`} role="img"
       aria-label="311 flood reports by borough for selected storm"
-      style={{ width: '100%', maxWidth: W, display: 'block', background: 'var(--surface-muted)', borderRadius: 8 }}>
+      style={{ width: '100%', maxWidth: W, display: 'block', background: 'var(--surface-muted)', borderRadius: 0 }}>
       {/* Surge threshold line */}
       <line x1={surgeX} x2={surgeX} y1={PT} y2={H - PB} stroke="#dc2626" strokeWidth={1.2} strokeDasharray="4,3" />
       <text x={surgeX + 3} y={PT + 9} fontSize={8} fill="#dc2626">surge ≥5</text>
@@ -333,7 +333,7 @@ function SurgeDayShareChart() {
   return (
     <svg viewBox={`0 0 ${W} ${H}`} role="img"
       aria-label="Share of borough-days with a 311 flood-report surge comparing 2015–2023 vs 2024–2026"
-      style={{ width: '100%', maxWidth: W, display: 'block', background: 'var(--surface-muted)', borderRadius: 8 }}>
+      style={{ width: '100%', maxWidth: W, display: 'block', background: 'var(--surface-muted)', borderRadius: 0 }}>
       <text x={PL} y={14} fontSize={9} fontWeight={700} fill="var(--text)">
         Share of borough-days with 311 surge (5+ calls)
       </text>
@@ -673,7 +673,7 @@ export default function App() {
               {BOROUGHS.map(b => (
                 <span key={b} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: '0.8125rem', color: 'var(--text)' }}>
                   <span style={{ width: 16, height: 3, background: BOROUGH_COLORS[b], display: 'inline-block',
-                    borderRadius: 2, opacity: b === selectedBorough ? 1 : 0.4 }} />
+                    borderRadius: 0, opacity: b === selectedBorough ? 1 : 0.4 }} />
                   {titleCase(b)}
                 </span>
               ))}
@@ -712,7 +712,7 @@ export default function App() {
             </div>
 
             <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', marginBottom: 14,
-              padding: '12px 16px', background: 'var(--surface-muted)', borderRadius: 8 }}>
+              padding: '12px 16px', background: 'var(--surface-muted)', borderRadius: 0 }}>
               <div>
                 <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Date </span>
                 <strong style={{ color: 'var(--text)' }}>{fmtStormDate(selectedStorm.date)}</strong>
@@ -799,8 +799,8 @@ export default function App() {
                           <td className="num" style={{ fontFamily: 'monospace' }}>{pct(b.test_rate)}</td>
                           <td className="num">
                             <div style={{ display: 'flex', alignItems: 'center', gap: 6, justifyContent: 'flex-end' }}>
-                              <div style={{ width: 48, height: 6, background: 'var(--border)', borderRadius: 3, overflow: 'hidden' }}>
-                                <div style={{ width: `${barW}%`, height: '100%', background: barColor, borderRadius: 3 }} />
+                              <div style={{ width: 48, height: 6, background: 'var(--border)', borderRadius: 0, overflow: 'hidden' }}>
+                                <div style={{ width: `${barW}%`, height: '100%', background: barColor, borderRadius: 0 }} />
                               </div>
                               <span style={{ fontFamily: 'monospace', fontSize: '0.75rem', color: barColor, fontWeight: 600 }}>
                                 {drift > 0 ? '+' : ''}{pct(drift)}
@@ -856,7 +856,7 @@ export default function App() {
 
           {/* Model Toggle + note */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 24,
-            padding: '14px 18px', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10 }}>
+            padding: '14px 18px', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 0 }}>
             <span style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'var(--text-muted)' }}>Active model:</span>
             <div role="group" aria-label="Model selection" style={{ display: 'flex', gap: 6 }}>
               {([model.primary_model_id, model.comparison_model_id] as ModelId[]).map(mid => {
@@ -865,7 +865,7 @@ export default function App() {
                 return (
                   <button key={mid} onClick={() => setActiveModel(mid)} aria-pressed={active}
                     style={{
-                      padding: '6px 14px', borderRadius: 6, border: `2px solid ${active ? 'var(--accent)' : 'var(--border)'}`,
+                      padding: '6px 14px', borderRadius: 0, border: `2px solid ${active ? 'var(--accent)' : 'var(--border)'}`,
                       background: active ? 'var(--accent)' : 'var(--surface)', color: active ? '#fff' : 'var(--text)',
                       fontWeight: 600, fontSize: '0.8125rem', cursor: 'pointer',
                     }}>
@@ -918,7 +918,7 @@ export default function App() {
                 {(['locked', 'validation'] as const).map(ds => (
                   <button key={ds} onClick={() => setCalDataset(ds)} aria-pressed={calDataset === ds}
                     style={{
-                      padding: '4px 12px', borderRadius: 6, fontSize: '0.8125rem', cursor: 'pointer', fontWeight: 600,
+                      padding: '4px 12px', borderRadius: 0, fontSize: '0.8125rem', cursor: 'pointer', fontWeight: 600,
                       border: `2px solid ${calDataset === ds ? 'var(--accent)' : 'var(--border)'}`,
                       background: calDataset === ds ? 'var(--accent)' : 'var(--surface)',
                       color: calDataset === ds ? '#fff' : 'var(--text)',
@@ -1081,3 +1081,4 @@ export default function App() {
     </div>
   );
 }
+
