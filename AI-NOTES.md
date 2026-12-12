@@ -31,3 +31,16 @@
 3. **KaTeX CSS and duplicate math:** Bob imported `katex/dist/katex.min.css` (blocked by `tools/check.mjs`), and removing the stylesheet caused KaTeX to render duplicate HTML + MathML equations; patched to `output: 'mathml'`.
 4. **UI polish & metric sync bugs:** Visual inspection caught clipped SVG axis labels, `"Staten island"` casing, raw decimal gap formatting, awkward sub-1× ratio text on Tab 1, Tab 3 headline cards staying pinned to the primary model when switching to the linear comparison model, Night mode contrast on callout/guess cards, an unnecessary Manhattan leader line, click bounding boxes on SVG boroughs, and Live Surge Brief needing stronger verdict hierarchy. All were patched and re-verified visually and with `node tools/check.mjs`.
 5. **Open-Meteo fetch allowlist:** `tools/check.mjs` previously flagged any `fetch(` call as a violation; refactored to `ALLOWED_FETCH_ORIGINS` so the Open-Meteo button passes the gate while any other fetch origin still fails.
+
+## Session log — 2026-12-12
+
+### Bob did
+- **Data Sources link update:** Replaced raw API/JSON endpoint URLs with human-readable dataset pages in all four locations:
+  - `app/flood_model.json` — updated `sources[*].url` for NOAA NCEI, 311 archive, and 311 current.
+  - `app/App.tsx` — updated hardcoded borough boundaries href in the footer.
+  - `README.md` — rewrote plain-text citation as Markdown links pointing to dataset pages.
+  - `SOURCES.md` — added "Dataset page:" links as the primary citation and kept the raw API endpoint labelled explicitly as "(API endpoint, used for download)" for reproducibility.
+  - Verified with `node tools/check.mjs` (pass: 4 files, 79 KB code, 32 KB data) and all 24/24 Node tests pass. `app/flood_model.json` model math untouched.
+
+### Student decided
+- To keep both the human-readable page URL and the raw API endpoint in `SOURCES.md` so the data download is reproducible.

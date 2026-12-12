@@ -1130,7 +1130,7 @@ export default function App() {
               {metadata.sources.map(s => (
                 <a key={s.url} href={s.url} className="source-pill">{s.name}</a>
               ))}
-              <a href="https://data.cityofnewyork.us/resource/gthc-hcne.geojson" className="source-pill">
+              <a href="https://data.cityofnewyork.us/d/gthc-hcne" className="source-pill">
                 NYC DCP Borough Boundaries (gthc-hcne)
               </a>
             </div>

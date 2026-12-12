@@ -17,15 +17,15 @@
     "sources": [
       {
         "name": "NOAA NCEI Daily Summaries (Central Park, Station USW00094728)",
-        "url": "https://www.ncei.noaa.gov/access/services/data/v1"
+        "url": "https://www.ncei.noaa.gov/cdo-web/datasets/GHCND/stations/GHCND:USW00094728/detail"
       },
       {
         "name": "NYC Open Data 311 Service Requests (2010-2019 Archive: 76ig-c548)",
-        "url": "https://data.cityofnewyork.us/resource/76ig-c548.json"
+        "url": "https://data.cityofnewyork.us/d/76ig-c548"
       },
       {
         "name": "NYC Open Data 311 Service Requests (2020-Present: erm2-nwe9)",
-        "url": "https://data.cityofnewyork.us/resource/erm2-nwe9.json"
+        "url": "https://data.cityofnewyork.us/d/erm2-nwe9"
       }
     ],
     "qualifying_311_labels": [

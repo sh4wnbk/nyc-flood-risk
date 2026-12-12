@@ -100,7 +100,7 @@ node tools/check.mjs
 
 ---
 
-Data sources: NOAA NCEI Daily Summaries — Central Park (`USW00094728`), NYC Open Data 311 Service Requests (`76ig-c548`, `erm2-nwe9`), NYC Department of City Planning Borough Boundaries (`gthc-hcne`, projected to `EPSG:26918`), and Open-Meteo (`api.open-meteo.com`, optional live input only).
+Data sources: [NOAA NCEI Daily Summaries — Central Park (USW00094728)](https://www.ncei.noaa.gov/cdo-web/datasets/GHCND/stations/GHCND:USW00094728/detail), [NYC Open Data 311 2010–2019](https://data.cityofnewyork.us/d/76ig-c548), [NYC Open Data 311 2020–Present](https://data.cityofnewyork.us/d/erm2-nwe9), [NYC DCP Borough Boundaries](https://data.cityofnewyork.us/d/gthc-hcne) (projected to `EPSG:26918`), and Open-Meteo (`api.open-meteo.com`, optional live input only).
 
 
 
