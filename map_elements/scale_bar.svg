@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 56" width="185" height="52">
+  <defs>
+    <style>
+      .sb-text {
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        font-size: 9.5px;
+        font-weight: 600;
+        fill: #1e293b;
+        text-anchor: middle;
+      }
+      .sb-unit {
+        font-size: 9px;
+        font-weight: 700;
+        fill: #475569;
+      }
+      .sb-line {
+        fill: none;
+        stroke: #1e293b;
+        stroke-width: 1.5;
+        stroke-linecap: square;
+      }
+      .sb-tick {
+        fill: none;
+        stroke: #1e293b;
+        stroke-width: 1.2;
+      }
+    </style>
+  </defs>
+
+  
+  <line x1="20" y1="20" x2="160" y2="20" class="sb-line" />
+  
+  <line x1="20" y1="13" x2="20" y2="20" class="sb-tick" />
+  <line x1="90" y1="14" x2="90" y2="20" class="sb-tick" />
+  <line x1="160" y1="13" x2="160" y2="20" class="sb-tick" />
+  
+  <line x1="55" y1="16" x2="55" y2="20" class="sb-tick" />
+  <line x1="125" y1="16" x2="125" y2="20" class="sb-tick" />
+  
+  
+  <text x="20" y="9" class="sb-text">0</text>
+  <text x="90" y="9" class="sb-text">2.5</text>
+  <text x="160" y="9" class="sb-text">5 <tspan class="sb-unit" dx="2">mi</tspan></text>
+
+  
+  <line x1="20" y1="36" x2="160" y2="36" class="sb-line" />
+  
+  <line x1="20" y1="36" x2="20" y2="43" class="sb-tick" />
+  <line x1="90" y1="36" x2="90" y2="42" class="sb-tick" />
+  <line x1="160" y1="36" x2="160" y2="43" class="sb-tick" />
+  
+  <line x1="55" y1="36" x2="55" y2="40" class="sb-tick" />
+  <line x1="125" y1="36" x2="125" y2="40" class="sb-tick" />
+  
+  
+  <text x="20" y="52" class="sb-text">0</text>
+  <text x="90" y="52" class="sb-text">4</text>
+  <text x="160" y="52" class="sb-text">8 <tspan class="sb-unit" dx="2">km</tspan></text>
+</svg>
