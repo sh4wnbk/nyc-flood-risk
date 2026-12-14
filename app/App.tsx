@@ -193,6 +193,130 @@ function ReliabilityDiagram({ bins }: { bins: { bin: string; n: number; pred: nu
 }
 
 // ── NYC Borough Map SVG ───────────────────────────────────────────────────────
+// ── Cartographic decoration ──────────────────────────────────────────────────
+// EPSG:26918 borough bounding box: ~68 000 m E-W spans ~385 SVG px → 0.005662 px/m
+// 1 mile = 1 609.344 m → 9.108 px; 5 mi ≈ 45.5 px (used for scale bar)
+// ── Map cartographic ornaments ────────────────────────────────────────────────
+// North arrow + scale bar are placed in the open water/space to the left of
+// Manhattan and above Staten Island (roughly x:12–90, y:285–415 in the
+// 420×440 viewBox). Projection label sits bottom-right below the Rockaways.
+// All colors use CSS variables so they adapt to light, dark, and high-contrast.
+
+// Placement anchors (top-left group)
+// viewBox is 420×440.
+// Scale bar (SB): viewBox 0 0 210 56, rendered width SB_W=108.
+//   Bar midpoint at x=90 in vb → rendered offset = 90*(108/210) ≈ 46.3 px from SB_X.
+// North arrow (NA): viewBox 0 0 100 100, rendered width NA_W=44.
+//   Arrow centre at x=50 in vb → rendered offset = 50*(44/100) = 22 px from NA_X.
+// Centre arrow over bar midpoint: NA_X + 22 = SB_X + 46.3 → NA_X = SB_X + 24.3
+// Choose SB_X=22 → NA_X≈46. Group spans x:22–130, y:8–131 — clear of Manhattan (y≈153).
+const SB_X = 22;              // left edge of scale bar translate origin
+const SB_W = 108;
+const NA_W = 44;
+const NA_H = 44;
+const NA_X = Math.round(SB_X + (90 - 50) * (SB_W / 210));  // = 22 + 24 = 46
+const NA_Y = 8;               // near top edge (~2 % from top)
+const SB_Y = NA_Y + NA_H + 4; // = 56
+
+function NorthArrow() {
+  // Inline the north_arrow.svg paths, translated to the placement anchor.
+  // viewBox 0 0 100 100 → scale = NA_W/100 = 0.44
+  const sc = NA_W / 100;
+  const tx = NA_X;
+  const ty = NA_Y;
+  return (
+    <g aria-label="North arrow" pointerEvents="none" opacity={0.65}
+       transform={`translate(${tx},${ty}) scale(${sc})`}>
+      {/* "N" label */}
+      <text x="50" y="15"
+        fontFamily="system-ui,-apple-system,'Segoe UI',sans-serif"
+        fontSize="13" fontWeight="700"
+        fill="var(--text)" textAnchor="middle" letterSpacing="0.02em">
+        N
+      </text>
+      {/* Left arc (200°→ roughly bottom-left) */}
+      <path d="M 26.0 29.0 A 34 34 0 0 0 26.0 77.0"
+        fill="none" stroke="var(--text)" strokeWidth="1.5"
+        strokeLinecap="round" />
+      {/* Right arc */}
+      <path d="M 74.0 29.0 A 34 34 0 0 1 74.0 77.0"
+        fill="none" stroke="var(--text)" strokeWidth="1.5"
+        strokeLinecap="round" />
+      {/* Left needle half — outline only */}
+      <polygon points="50 19, 50 63, 34 76"
+        fill="var(--surface)" stroke="var(--text)" strokeWidth="1.6"
+        strokeLinejoin="round" strokeLinecap="round" />
+      {/* Right needle half — filled */}
+      <polygon points="50 19, 66 76, 50 63"
+        fill="var(--text)" stroke="var(--text)" strokeWidth="1.6"
+        strokeLinejoin="round" strokeLinecap="round" />
+    </g>
+  );
+}
+
+function ScaleBar() {
+  // Inline the scale_bar.svg dual-line bar (miles + km).
+  // viewBox 0 0 210 56 → scale = SB_W/210
+  const sc = SB_W / 210;
+  const tx = SB_X;
+  const ty = SB_Y;
+  const fam = "system-ui,-apple-system,'Segoe UI',sans-serif";
+  return (
+    <g aria-label="Scale bar: 0–5 miles / 0–8 km" pointerEvents="none" opacity={0.65}
+       transform={`translate(${tx},${ty}) scale(${sc})`}>
+      {/* ── Miles row ── */}
+      <line x1="20" y1="20" x2="160" y2="20"
+        stroke="var(--text)" strokeWidth="1.5" strokeLinecap="square" />
+      <line x1="20"  y1="13" x2="20"  y2="20" stroke="var(--text)" strokeWidth="1.2" />
+      <line x1="90"  y1="14" x2="90"  y2="20" stroke="var(--text)" strokeWidth="1.2" />
+      <line x1="160" y1="13" x2="160" y2="20" stroke="var(--text)" strokeWidth="1.2" />
+      <line x1="55"  y1="16" x2="55"  y2="20" stroke="var(--text)" strokeWidth="1.0" />
+      <line x1="125" y1="16" x2="125" y2="20" stroke="var(--text)" strokeWidth="1.0" />
+      <text x="20"  y="9" fontFamily={fam} fontSize="9.5" fontWeight="600"
+        fill="var(--text)" textAnchor="middle">0</text>
+      <text x="90"  y="9" fontFamily={fam} fontSize="9.5" fontWeight="600"
+        fill="var(--text)" textAnchor="middle">2.5</text>
+      <text x="160" y="9" fontFamily={fam} fontSize="9.5" fontWeight="600"
+        fill="var(--text)" textAnchor="middle">
+        <tspan>5</tspan><tspan fontSize="9" fontWeight="700" dx="2">mi</tspan>
+      </text>
+      {/* ── Kilometres row ── */}
+      <line x1="20" y1="36" x2="160" y2="36"
+        stroke="var(--text)" strokeWidth="1.5" strokeLinecap="square" />
+      <line x1="20"  y1="36" x2="20"  y2="43" stroke="var(--text)" strokeWidth="1.2" />
+      <line x1="90"  y1="36" x2="90"  y2="42" stroke="var(--text)" strokeWidth="1.2" />
+      <line x1="160" y1="36" x2="160" y2="43" stroke="var(--text)" strokeWidth="1.2" />
+      <line x1="55"  y1="36" x2="55"  y2="40" stroke="var(--text)" strokeWidth="1.0" />
+      <line x1="125" y1="36" x2="125" y2="40" stroke="var(--text)" strokeWidth="1.0" />
+      <text x="20"  y="52" fontFamily={fam} fontSize="9.5" fontWeight="600"
+        fill="var(--text)" textAnchor="middle">0</text>
+      <text x="90"  y="52" fontFamily={fam} fontSize="9.5" fontWeight="600"
+        fill="var(--text)" textAnchor="middle">4</text>
+      <text x="160" y="52" fontFamily={fam} fontSize="9.5" fontWeight="600"
+        fill="var(--text)" textAnchor="middle">
+        8 <tspan fontSize="9" fontWeight="700" dx="2">km</tspan>
+      </text>
+    </g>
+  );
+}
+
+function ProjectionLabel() {
+  // Subtle projection label bottom-right, below the Rockaways.
+  // Inset 10 px from right edge, 8 px from bottom, right-aligned.
+  return (
+    <text
+      x="410" y="432"
+      textAnchor="end"
+      fontFamily="system-ui,-apple-system,'Segoe UI',sans-serif"
+      fontSize="7.5" fontWeight="400" letterSpacing="0.03em"
+      fill="var(--text)" opacity={0.5}
+      pointerEvents="none"
+      aria-label="Map projection: NAD83 / UTM zone 18N, EPSG 26918">
+      NAD83 / UTM 18N · EPSG:26918
+    </text>
+  );
+}
+
 function NycMap({
   boroughProbs, selectedBorough, onSelect,
 }: {
@@ -263,6 +387,10 @@ function NycMap({
             <circle cx={station.x} cy={station.y} r={2} fill="var(--surface)" />
             <title>{station.name} ({station.id}) — citywide rainfall proxy</title>
           </g>
+          {/* Cartographic ornaments */}
+          <NorthArrow />
+          <ScaleBar />
+          <ProjectionLabel />
         </svg>
       </div>
       <div className="map-footer-bar">
