@@ -26,7 +26,7 @@ NYC 311 Street Flooding Surge Risk estimates the daily probability of **5 or mor
 
 NYC residents, community groups, and local planners are the users: people who need to know how unevenly a rainstorm hits the five boroughs before water pools on the street. At `1.0"` of rain today (`0.0"` yesterday), Queens carries a **69.1%** surge probability while Manhattan sits at **7.6%**.
 
-This repo is a working client-side proof of concept built on public historical records. It is not connected to a live municipal alerting feed yet.
+This repo is a working client-side proof of concept trained on public historical records. It can pull live Central Park rainfall to estimate current risk, but it is not connected to an official municipal alerting or live 311 feed.
 
 ## How it works
 
